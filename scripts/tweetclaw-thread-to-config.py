@@ -23,6 +23,7 @@ TEXT_FIELDS = ("text", "tweet_text", "full_text", "body", "content")
 IMAGE_FIELDS = ("image", "image_url", "media_url", "media")
 AUTHOR_FIELDS = ("author_name", "display_name", "name")
 HANDLE_FIELDS = ("author_handle", "handle", "username", "screen_name")
+JSON_ROW_FIELDS = ("tweets", "posts", "results")
 
 
 def normalize_key(value: str) -> str:
@@ -63,7 +64,14 @@ def load_json(path: Path) -> list[dict[str, Any]]:
     if isinstance(data, list):
         rows = data
     elif isinstance(data, dict):
-        rows = data.get("tweets") or data.get("posts") or data.get("results") or []
+        row_fields = [field for field in JSON_ROW_FIELDS if field in data]
+        non_list_fields = [field for field in row_fields if not isinstance(data[field], list)]
+        if non_list_fields:
+            raise ValueError(f"JSON field must be an array: {non_list_fields[0]}")
+        if len(row_fields) > 1:
+            joined = ", ".join(row_fields)
+            raise ValueError(f"JSON input has multiple row arrays ({joined}); keep one of tweets, posts, or results")
+        rows = data[row_fields[0]] if row_fields else []
     else:
         rows = []
     if not isinstance(rows, list):
