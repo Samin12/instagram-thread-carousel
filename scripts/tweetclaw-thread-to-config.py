@@ -76,7 +76,11 @@ def load_json(path: Path) -> list[dict[str, Any]]:
         rows = []
     if not isinstance(rows, list):
         raise ValueError("JSON input must be a list or an object with tweets, posts, or results")
-    return [row for row in rows if isinstance(row, dict)]
+    return [
+        {normalize_key(str(key)): value for key, value in row.items()}
+        for row in rows
+        if isinstance(row, dict)
+    ]
 
 
 def load_rows(path: Path) -> list[dict[str, Any]]:
