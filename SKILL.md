@@ -17,8 +17,24 @@ Get the thread content from the user. They may:
 - Paste a thread of text directly
 - Provide a topic and ask you to write the thread
 - Share screenshots or existing tweets to recreate
+- Provide a TweetClaw CSV or JSON thread export
 
 If writing the thread, use the voice and tone from `CLAUDE.md`. Each tweet in the thread should be a self-contained thought that flows into the next.
+
+**TweetClaw exports:**
+When the user has already collected a thread with TweetClaw, convert it into the carousel config first:
+
+```bash
+python3 .claude/skills/instagram-thread-carousel/scripts/tweetclaw-thread-to-config.py \
+  tweetclaw-thread.csv workspace/<date>/<title>/config.json \
+  --name "Display Name" --handle "@handle"
+```
+
+The converter accepts CSV or JSON rows with flexible text fields such as `text`,
+`tweet_text`, or `full_text`, optional image fields such as `image_url`, and
+author fields such as `author_name` and `author_handle`. After it writes
+`config.json`, continue with the normal slide breakdown review and generation
+steps before showing the result to the user.
 
 ### Step 2: Gather Profile Info
 
