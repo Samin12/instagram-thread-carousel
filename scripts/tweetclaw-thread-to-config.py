@@ -35,10 +35,28 @@ def first_value(row: dict[str, Any], fields: tuple[str, ...]) -> str:
         value = row.get(field)
         if value is None:
             continue
-        text = str(value).strip()
+        text = string_value(value)
         if text:
             return text
     return ""
+
+
+def string_value(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, dict):
+        for key in ("url", "src", "href"):
+            text = string_value(value.get(key))
+            if text:
+                return text
+        return ""
+    if isinstance(value, list):
+        for item in value:
+            text = string_value(item)
+            if text:
+                return text
+        return ""
+    return str(value).strip()
 
 
 def normalize_handle(value: str) -> str:
@@ -71,9 +89,11 @@ def load_json(path: Path) -> list[dict[str, Any]]:
         if len(row_fields) > 1:
             joined = ", ".join(row_fields)
             raise ValueError(f"JSON input has multiple row arrays ({joined}); keep one of tweets, posts, or results")
-        rows = data[row_fields[0]] if row_fields else []
+        if not row_fields:
+            raise ValueError("JSON input must include a tweets, posts, or results array")
+        rows = data[row_fields[0]]
     else:
-        rows = []
+        raise ValueError("JSON input must be a list or an object with tweets, posts, or results")
     if not isinstance(rows, list):
         raise ValueError("JSON input must be a list or an object with tweets, posts, or results")
     return [
